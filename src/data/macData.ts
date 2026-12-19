@@ -2,6 +2,8 @@ export const UPDATED_AT = '2026-12-19';
 
 export type PickCategory = 'stop' | 'laptop' | 'desktop' | 'dual';
 
+export type ImageTone = 'white' | 'sky' | 'dark' | 'dual';
+
 export interface PickProfile {
   slug: string;
   code: string;
@@ -16,6 +18,11 @@ export interface PickProfile {
   priceRmb: number;
   priceDisplay: string;
   eduPriceDisplay: string;
+  image: string;
+  imageAlt: string;
+  imageTone: ImageTone;
+  secondImage?: string;
+  secondImageAlt?: string;
   tcoNote: string;
   alternative: string;
   alternativePrice: string;
@@ -37,6 +44,9 @@ export interface SlopeStep {
   price: number;
   tag: 'stop' | 'sweet' | 'trap' | 'workstation' | 'dual' | 'flagship';
   tagLabel: string;
+  image: string;
+  imageTone: ImageTone;
+  secondImage?: string;
   memory: string;
   storage: string;
   bandwidth: string;
@@ -102,8 +112,11 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 0,
     priceDisplay: 'RMB 0',
     eduPriceDisplay: '省下 100%',
+    image: '/images/imac.png',
+    imageAlt: 'Apple Mac 全系多彩桌面参考图',
+    imageTone: 'white',
     tcoNote: '零支出，保留全部现金流与明年新架构选择权',
-    alternative: '若磁盘满了，买一块雷电 4 / USB4 外接 SSD（¥600–¥1,200）',
+    alternative: '若磁盘满了，买一块雷电 4 / USB4 外接 SSD',
     alternativePrice: '约 ¥600–¥1,200',
     doNotBuy: [
       '为了“万一以后要剪 8K / 跑本地大模型”提前买 64GB 或 128GB',
@@ -145,6 +158,9 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 8499,
     priceDisplay: 'RMB 8,499',
     eduPriceDisplay: '教育优惠 RMB 7,699',
+    image: '/images/macbook-air.webp',
+    imageAlt: 'MacBook Air M5 官方渲染图',
+    imageTone: 'sky',
     tcoNote: '2026 款起步即 16GB/512GB，不用再加钱定制',
     alternative: 'MacBook Neo 13" (A18 Pro, 8GB/256GB, 仅限极轻度浏览器/文档)',
     alternativePrice: 'RMB 4,599（教育 ¥3,999）',
@@ -188,6 +204,9 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 9999,
     priceDisplay: '约 RMB 9,999',
     eduPriceDisplay: '教育优惠约 RMB 9,199',
+    image: '/images/macbook-air.webp',
+    imageAlt: 'MacBook Air 13 英寸 M5 官方渲染图',
+    imageTone: 'sky',
     tcoNote: '把 ¥1,500 预算锁在 24GB 内存上，而非升级外观或硬盘',
     alternative: 'MacBook Air 13" 标配 16GB/512GB 或 15" 24GB/512GB',
     alternativePrice: 'RMB 8,499 / 约 ¥11,499',
@@ -231,6 +250,9 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 8499,
     priceDisplay: 'RMB 8,499',
     eduPriceDisplay: '教育优惠约 RMB 7,699',
+    image: '/images/mac-mini.jpg',
+    imageAlt: 'Mac mini 官方实拍图（手托银色机身）',
+    imageTone: 'white',
     tcoNote: '若需重度多开则升级至 24GB 内存；大文件放雷电 4 外接盘',
     alternative: 'Mac mini M6 标配 16GB/256GB + 雷电 4 外接硬盘盒 + 2TB NVMe',
     alternativePrice: '约 RMB 7,900–8,400',
@@ -274,6 +296,9 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 17999,
     priceDisplay: 'RMB 17,999',
     eduPriceDisplay: '教育优惠 RMB 16,799',
+    image: '/images/macbook-pro.png',
+    imageAlt: 'MacBook Pro 官方影棚黑底渲染图',
+    imageTone: 'dark',
     tcoNote: '直接跳过 14" M6（¥15,999），多 ¥2,000 换 M5 Pro + 24GB 内存 + 雷电 5',
     alternative: 'MacBook Air 15" M5 (24/512)（仅中度负载）',
     alternativePrice: '约 RMB 11,499',
@@ -317,6 +342,9 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 19999,
     priceDisplay: 'RMB 19,999',
     eduPriceDisplay: '教育优惠 RMB 18,399',
+    image: '/images/mac-studio.png',
+    imageAlt: 'Mac Studio 官方正面银色机身图',
+    imageTone: 'white',
     tcoNote: '一旦你想把 Mac mini M5 Pro 配到 ¥18,000+，直接切这台就对了',
     alternative: 'Mac mini M5 Pro (24GB/512GB)',
     alternativePrice: 'RMB 12,999（教育 ¥12,199）',
@@ -360,6 +388,11 @@ export const PICK_PROFILES: PickProfile[] = [
     priceRmb: 28498,
     priceDisplay: 'RMB 28,498',
     eduPriceDisplay: '教育组合约 RMB 26,098',
+    image: '/images/mac-studio.png',
+    imageAlt: 'Mac Studio M5 Max 官方图',
+    imageTone: 'dual',
+    secondImage: '/images/macbook-air.webp',
+    secondImageAlt: 'MacBook Air 13 英寸 M5 官方图',
     tcoNote: '比单买一台 MacBook Pro 16" M5 Max（¥31,999）还便宜 ¥3,501',
     alternative: '单台 MacBook Pro 14" M5 Pro (24/1TB) + 工位显示器',
     alternativePrice: 'RMB 17,999',
@@ -399,6 +432,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 0,
     tag: 'stop',
     tagLabel: '止损基准',
+    image: '/images/imac.png',
+    imageTone: 'white',
     memory: '现有',
     storage: '现有',
     bandwidth: '现有',
@@ -413,6 +448,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 4599,
     tag: 'sweet',
     tagLabel: '极轻入门',
+    image: '/images/macbook-neo.png',
+    imageTone: 'white',
     memory: '8GB（封顶）',
     storage: '256GB',
     bandwidth: '—',
@@ -427,6 +464,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 6999,
     tag: 'sweet',
     tagLabel: '桌面起点',
+    image: '/images/mac-mini.jpg',
+    imageTone: 'white',
     memory: '16GB',
     storage: '256GB',
     bandwidth: '~170 GB/s',
@@ -441,6 +480,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 8499,
     tag: 'sweet',
     tagLabel: '大众最优',
+    image: '/images/macbook-air.webp',
+    imageTone: 'sky',
     memory: '16GB',
     storage: '512GB',
     bandwidth: '—',
@@ -455,6 +496,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 12999,
     tag: 'sweet',
     tagLabel: '性能甜点',
+    image: '/images/mac-mini.jpg',
+    imageTone: 'white',
     memory: '24GB',
     storage: '512GB',
     bandwidth: '~307 GB/s',
@@ -469,6 +512,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 18999,
     tag: 'trap',
     tagLabel: '交叉陷阱',
+    image: '/images/mac-mini.jpg',
+    imageTone: 'white',
     memory: '24GB',
     storage: '2TB',
     bandwidth: '~307 GB/s',
@@ -483,6 +528,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 19999,
     tag: 'workstation',
     tagLabel: '滑坡终点',
+    image: '/images/mac-studio.png',
+    imageTone: 'white',
     memory: '36GB',
     storage: '512GB',
     bandwidth: '460–614 GB/s',
@@ -497,6 +544,9 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 28498,
     tag: 'dual',
     tagLabel: '黄金奇袭',
+    image: '/images/mac-studio.png',
+    imageTone: 'dual',
+    secondImage: '/images/macbook-air.webp',
     memory: '36GB + 16GB',
     storage: '512GB + 512GB',
     bandwidth: '614 GB/s 底座',
@@ -511,6 +561,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 31999,
     tag: 'flagship',
     tagLabel: '移动旗舰',
+    image: '/images/macbook-pro.png',
+    imageTone: 'dark',
     memory: '36GB',
     storage: '2TB',
     bandwidth: '最高 614 GB/s',
@@ -525,6 +577,8 @@ export const SLOPE_STEPS: SlopeStep[] = [
     price: 46999,
     tag: 'flagship',
     tagLabel: '极客顶峰',
+    image: '/images/mac-studio.png',
+    imageTone: 'white',
     memory: '最高可选 512GB',
     storage: '可扩展至 16TB',
     bandwidth: '1.2 TB/s',

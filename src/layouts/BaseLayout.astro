@@ -17,7 +17,7 @@ interface Props {
 
 const {
   title,
-  description = '终结买 Mac 的精神内耗：基于 2026 年 12 月官方规格、阶梯加价与总拥有成本（TCO）的理性选购决策站。',
+  description = '只说真话的 Mac 选购馆：真实官方设备图 + 3 步选机向导 + 防滑坡处方签。',
 } = Astro.props;
 ---
 
@@ -34,17 +34,15 @@ const {
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href={withBase('/')}>
-          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-dot" aria-hidden="true"></span>
           <span>止损买 Mac</span>
         </a>
         <nav class="nav-links" aria-label="主导航">
-          <a href={withBase('/#gate')}>换机自检</a>
-          <a href={withBase('/#finder')}>决策器</a>
-          <a href={withBase('/#slope')}>滑坡账本</a>
-          <a href={withBase('/#tradeoffs')}>核心算账</a>
-          <a href={withBase('/#matrix')}>七类结论</a>
+          <a href={withBase('/#wizard')}>① 三步选机</a>
+          <a href={withBase('/#ledger')}>② 进阶账本</a>
+          <a href={withBase('/#matrix')}>③ 全部推荐</a>
         </nav>
-        <span class="date-pill" title="官方规格与价格核验日期">核验 {UPDATED_AT}</span>
+        <span class="header-pill">核验 {UPDATED_AT}</span>
       </div>
     </header>
 
@@ -55,11 +53,11 @@ const {
     <footer class="site-footer">
       <div class="container footer-inner">
         <p>
-          <strong>止损买 Mac</strong> · 所有官方价格、配置与保修政策以
+          <strong>止损买 Mac</strong> · 所有价格与规格以
           <a href="https://www.apple.com.cn/mac/" target="_blank" rel="noopener noreferrer">Apple 中国官网</a>
-          实时页面为准，本站不含返利或推广链接。
+          实时页面为准。设备产品图片版权归 Apple Inc. 所有，仅作非商业选购参考示意，本站不含返利或推广链接。
         </p>
-        <p class="mono">数据核验日期：{UPDATED_AT}</p>
+        <p class="mono">UPDATED {UPDATED_AT}</p>
       </div>
     </footer>
   </body>
