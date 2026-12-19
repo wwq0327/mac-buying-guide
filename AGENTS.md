@@ -17,6 +17,11 @@
 - 子路径构建：`BASE_PATH=/mac-buying-guide pnpm build`
 - 预览：`pnpm preview`
 
+## 部署信息
+- 线上规范地址：`https://wanqing.wang/mac-buying-guide/`
+- 仓库地址：`https://github.com/wwq0327/mac-buying-guide`
+- `BASE_PATH`：`/mac-buying-guide`（由 `.github/workflows/deploy.yml` 自动传入）
+
 ## 关键文档
 - `RESEARCH_PLAN.md` — 研究方案、方案对比与自我审定记录
 - `RESEARCH_REPORT.md` — 联网核验后的资料、对比判断与最优方案定稿

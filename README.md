@@ -2,6 +2,9 @@
 
 终结买 Mac 精神内耗的静态决策与研究网站，基于 **2026 年 12 月** Apple 中国大陆官网（`apple.com.cn`）在售产品线、价格阶梯与总拥有成本（TCO）核验。
 
+- **线上地址**：https://wanqing.wang/mac-buying-guide/
+- **GitHub 仓库**：https://github.com/wwq0327/mac-buying-guide
+
 ## 项目文档
 - [`RESEARCH_PLAN.md`](./RESEARCH_PLAN.md) — 研究方法对比、7 大研究模块与自我审定记录
 - [`RESEARCH_REPORT.md`](./RESEARCH_REPORT.md) — 2026-12 核验数据、五大定量判断与七类画像最优解
