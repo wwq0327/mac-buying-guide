@@ -1,0 +1,695 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+import {
+  PICK_PROFILES,
+  SLOPE_STEPS,
+  DIDEROT_ADDONS,
+  LINEUP_ROWS,
+  CHANNEL_ROWS,
+  APPLECARE_ROWS,
+  SOURCE_LINKS,
+  UPDATED_AT,
+} from '../data/macData';
+
+const pickJson = JSON.stringify(
+  PICK_PROFILES.map((p) => ({
+    slug: p.slug,
+    code: p.code,
+    title: p.title,
+    verdictBadge: p.verdictBadge,
+    verdictTone: p.verdictTone,
+    primaryModel: p.primaryModel,
+    primaryConfig: p.primaryConfig,
+    priceRmb: p.priceRmb,
+    priceDisplay: p.priceDisplay,
+    eduPriceDisplay: p.eduPriceDisplay,
+    tcoNote: p.tcoNote,
+    alternative: p.alternative,
+    doNotBuy: p.doNotBuy[0] ?? '',
+    bestChannel: p.bestChannel,
+    detailUrl: withBase(`/picks/${p.slug}/`),
+  }))
+);
+
+const slopeJson = JSON.stringify(SLOPE_STEPS);
+const maxPrice = 46999;
+---
+
+<BaseLayout title="止损买 Mac — 终结 Mac 选购精神内耗的决策工作台">
+  <!-- Hero + Gate 0 -->
+  <section class="hero" id="gate">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Mac Buying Decision Bench · {UPDATED_AT}</span>
+        <h1 class="hero-title">别从 Mac mini<br />一路滑到 Mac Studio。</h1>
+        <p class="hero-lead">
+          你不需要再多看二十篇跑分测评。真正解决内耗的顺序是：
+          <strong>先判定要不要换 → 锁定真实瓶颈 → 量化每加两千的滑坡税 → 最后再配外设。</strong>
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#finder">开始 1 分钟决策</a>
+          <a class="btn btn-secondary" href="#matrix">直接看 7 个结论</a>
+        </div>
+        <div class="hero-rules">
+          <div class="hero-rule-item">
+            <span class="mono">¥18k–¥20k</span>
+            <span>mini M5 Pro 滑坡交叉警戒线</span>
+          </div>
+          <div class="hero-rule-item">
+            <span class="mono">¥3.75–¥6/GB</span>
+            <span>官方内置 SSD 升配阶梯税</span>
+          </div>
+          <div class="hero-rule-item">
+            <span class="mono">-¥3,501</span>
+            <span>Studio+Air 双机比 16" Max 省</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-card" aria-labelledby="gate-heading">
+        <div class="gate-header">
+          <h2 id="gate-heading" class="gate-title">第 0 关：你真的需要换吗？</h2>
+          <span class="badge badge-stop" id="gate-badge">建议先停</span>
+        </div>
+        <p class="gate-sub">勾选你<strong>过去 3 个月真实遇到过</strong>的卡点（没遇到的别勾选）：</p>
+        <div class="gate-list">
+          <label class="gate-item">
+            <input type="checkbox" class="gate-check" />
+            <span>活动监视器「内存压力」连续多天出现黄色/红色并频繁卡顿</span>
+          </label>
+          <label class="gate-item">
+            <input type="checkbox" class="gate-check" />
+            <span>编译、导出视频或处理任务等待时间，已经明显耽误工作交付</span>
+          </label>
+          <label class="gate-item">
+            <input type="checkbox" class="gate-check" />
+            <span>旧电脑已出现硬件故障，或不再获得系统与安全更新支持</span>
+          </label>
+          <label class="gate-item">
+            <input type="checkbox" class="gate-check" />
+            <span>现有设备形态严重冲突（比如每天出差却只有台式机，或完全没有电脑）</span>
+          </label>
+        </div>
+        <div class="gate-result" id="gate-result" role="status" aria-live="polite">
+          <strong>当前结论：最优解是不买，省下 100%。</strong>
+          如果你一项都没勾选，说明你只是测评看多了。关掉官网，省下的预算留给真正需要时。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 4-Step Decision Finder -->
+  <section class="section" id="finder">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Step 01 · Interactive Finder</span>
+        <h2>4 个问题，给出你的最优解</h2>
+        <p class="section-lead">
+          纯本地计算、不联网、不藏“不买”选项。选完右侧即时给出主推配置、省钱平替、不要花的钱以及首购总成本（TCO）提示。
+        </p>
+      </div>
+
+      <div class="finder-grid">
+        <div class="card">
+          <div class="q-group" data-question="workload">
+            <span class="q-label">1. 你最真实的日常负载是什么？</span>
+            <div class="opt-row">
+              <button class="opt-btn" type="button" data-q="workload" data-v="none" aria-pressed="false">其实没真卡</button>
+              <button class="opt-btn" type="button" data-q="workload" data-v="light" aria-pressed="false">网页 / 文档 / 学习</button>
+              <button class="opt-btn" type="button" data-q="workload" data-v="dev" aria-pressed="true">办公 + 开发 / 多开</button>
+              <button class="opt-btn" type="button" data-q="workload" data-v="heavy" aria-pressed="false">重度剪辑 / 渲染 / 本地 AI</button>
+            </div>
+          </div>
+
+          <div class="q-group" data-question="mobility">
+            <span class="q-label">2. 过去 3 个月，你带电脑出门工作的频率？</span>
+            <div class="opt-row">
+              <button class="opt-btn" type="button" data-q="mobility" data-v="desk" aria-pressed="false">几乎全固定工位</button>
+              <button class="opt-btn" type="button" data-q="mobility" data-v="hybrid" aria-pressed="true">每周 1–3 天外出</button>
+              <button class="opt-btn" type="button" data-q="mobility" data-v="always" aria-pressed="false">高频通勤 / 经常出差</button>
+            </div>
+          </div>
+
+          <div class="q-group" data-question="gear">
+            <span class="q-label">3. 你手头是否已有可用的显示器与键鼠？</span>
+            <div class="opt-row">
+              <button class="opt-btn" type="button" data-q="gear" data-v="yes" aria-pressed="true">已有显示器 + 键鼠</button>
+              <button class="opt-btn" type="button" data-q="gear" data-v="no" aria-pressed="false">什么都没有（首购）</button>
+            </div>
+          </div>
+
+          <div class="q-group" data-question="budget">
+            <span class="q-label">4. 你愿意给这次换机设置的心理预算帽？</span>
+            <div class="opt-row">
+              <button class="opt-btn" type="button" data-q="budget" data-v="10k" aria-pressed="false">≤ ¥10,000</button>
+              <button class="opt-btn" type="button" data-q="budget" data-v="20k" aria-pressed="true">¥10k – ¥20k</button>
+              <button class="opt-btn" type="button" data-q="budget" data-v="30k" aria-pressed="false">¥20k – ¥30k+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="finder-output" id="finder-output" aria-live="polite">
+          <div class="out-top">
+            <span class="badge badge-ok" id="out-badge">甜点黄金配</span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--muted);" id="out-code">画像 #02</span>
+          </div>
+          <div>
+            <div class="out-model" id="out-model">MacBook Air 13 英寸 (M5)</div>
+            <div class="out-config" id="out-config">24GB 统一内存 · 512GB SSD · 推荐银色/星光色</div>
+          </div>
+          <div class="out-price-box">
+            <span class="out-price" id="out-price">约 RMB 9,999</span>
+            <span class="out-edu" id="out-edu">教育优惠约 RMB 9,199</span>
+          </div>
+          <div class="out-block">
+            <div class="out-block-title">为什么是它</div>
+            <p id="out-reason">把 ¥1,500 预算锁在 24GB 内存上，而非升级外观或硬盘</p>
+          </div>
+          <div class="out-block is-stop">
+            <div class="out-block-title">千万别多花的钱</div>
+            <p id="out-dont">不要为了“偶尔出门写代码”直接买 16 寸 MacBook Pro</p>
+          </div>
+          <div class="out-block">
+            <div class="out-block-title">省钱平替与渠道</div>
+            <p id="out-alt">MacBook Air 13" 标配 16GB/512GB（¥8,499） · 教育商店定制或官方翻新蹲 24GB 款</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" id="out-link" href={withBase('/picks/mobile-dev-sweet-spot/')}>查看完整配置单与 TCO 账本 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Element: Slippery Slope Caliper -->
+  <section class="section" id="slope">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Signature · Slippery Slope Caliper</span>
+        <h2>滑坡账本游标尺：看看“再加两千”到底把你推到哪</h2>
+        <p class="section-lead">
+          点按任意节点，直接对比它相对于上一档多花的钱与真实收益。注意红色的 <strong>Mac mini 加配陷阱（¥18,999）</strong>，以及右侧的 <strong>迪德罗配件叠加税</strong>。
+        </p>
+      </div>
+
+      <div class="caliper-card">
+        <div class="caliper-track" role="group" aria-label="Mac 价格滑坡标尺">
+          {SLOPE_STEPS.map((step, idx) => {
+            const pct = step.price === 0 ? 6 : Math.max(12, Math.round((step.price / maxPrice) * 100));
+            return (
+              <button
+                type="button"
+                class="caliper-node"
+                data-slope-idx={idx}
+                data-tag={step.tag}
+                aria-pressed={idx === 5 ? 'true' : 'false'}
+              >
+                <span class="bar-wrap">
+                  <span class="bar" style={`height: ${pct}%`}></span>
+                </span>
+                <span>{step.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="caliper-detail">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="badge badge-stop" id="slope-badge">交叉陷阱</span>
+              <span class="mono" style="font-size:0.82rem; color:var(--muted);" id="slope-delta">相对上一档 +¥6,000</span>
+            </div>
+            <h3 id="slope-title" style="font-size:1.3rem; margin-bottom:6px;">Mac mini M5 Pro 加配陷阱 (24/2TB)</h3>
+            <p style="font-size:0.94rem; color:var(--ink); margin-bottom:8px;">
+              <strong>真实收益：</strong><span id="slope-gain">仅仅多了 1.5TB 官方高价内置固态（约 ¥3.75–4.5/GB）。</span>
+            </p>
+            <p style="font-size:0.92rem; color:var(--stop);">
+              <strong>止损警告：</strong><span id="slope-warn">已经逼近 Mac Studio M5 Max（¥19,999）！继续加钱买 mini 属于典型冤大头。</span>
+            </p>
+            <div class="caliper-stats">
+              <div class="stat-cell">
+                <span class="k">裸机官方价</span>
+                <span class="v" id="slope-price">RMB 18,999</span>
+              </div>
+              <div class="stat-cell">
+                <span class="k">统一内存 / 存储</span>
+                <span class="v" id="slope-spec">24GB / 2TB</span>
+              </div>
+              <div class="stat-cell">
+                <span class="k">内存带宽</span>
+                <span class="v" id="slope-bw">~307 GB/s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="diderot-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.9rem;">叠加“迪德罗购物车”</strong>
+              <span class="mono" style="font-size:0.74rem; color:var(--muted);">实算落地总价</span>
+            </div>
+            <div class="diderot-list">
+              {DIDEROT_ADDONS.map((addon) => (
+                <div class="diderot-item">
+                  <label>
+                    <input type="checkbox" class="addon-check" value={addon.price} />
+                    <span>
+                      <strong>{addon.name}</strong><br />
+                      <span style="color:var(--muted); font-size:0.76rem;">{addon.note}</span>
+                    </span>
+                  </label>
+                  <span class="mono" style="white-space:nowrap; font-weight:600;">+¥{addon.price.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+            <div class="diderot-total">
+              <span>主机 + 勾选外设估算</span>
+              <strong id="slope-total">RMB 18,999</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Core Tradeoffs & Calculators -->
+  <section class="section" id="tradeoffs">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Step 02 · Hard Numbers</span>
+        <h2>五大高频纠结点的硬核账本</h2>
+        <p class="section-lead">
+          把最容易纠结两周的几个问题摊开算账：本地大模型到底值不值、外接盘能省多少、显示器怎么不花冤枉钱。
+        </p>
+      </div>
+
+      <div class="two-col">
+        <!-- Local LLM vs Cloud API Calculator -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h3>本地大模型 vs 云端 API 算账器</h3>
+            <span class="badge badge-accent">交互测算</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted);">
+            以 Mac Studio M5 Max 从 36GB 升到 128GB 官方差价 <strong>¥15,000</strong>（教育价约 ¥10,800）或自定义额外预算对比云端订阅。
+          </p>
+
+          <div class="calc-row">
+            <label for="llm-extra">
+              <span>为本地 AI 多花的硬件差价</span>
+              <strong class="mono" id="llm-extra-val">¥15,000</strong>
+            </label>
+            <input id="llm-extra" type="range" min="3000" max="30000" step="1000" value="15000" />
+          </div>
+
+          <div class="calc-row">
+            <label for="llm-monthly">
+              <span>云端大模型订阅 / API 月开销</span>
+              <strong class="mono" id="llm-monthly-val">¥200 / 月</strong>
+            </label>
+            <input id="llm-monthly" type="range" min="100" max="1000" step="50" value="200" />
+          </div>
+
+          <div class="calc-result" aria-live="polite">
+            <div>这笔硬件差价够你订阅云端旗舰模型：</div>
+            <div class="calc-big" id="llm-years">6.3 年（75 个月）</div>
+            <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;" id="llm-verdict">
+              结论：没有绝对离线隐私或科研调优刚需时，花大钱买 128GB/256GB 本地跑量化模型并不划算。
+            </p>
+          </div>
+        </div>
+
+        <!-- Internal SSD vs TB4/TB5 + Display -->
+        <div class="card">
+          <h3>买内存，省硬盘 + 显示器分层止损</h3>
+          <ul class="mini-list">
+            <li><strong>官方 SSD 阶梯税</strong>：256→512 加 ¥1,500（<strong>¥6.0/GB</strong>）；512→1TB 加 ¥2,250（<strong>¥4.5/GB</strong>）；1TB→2TB 加 ¥3,750（<strong>¥3.75/GB</strong>）。</li>
+            <li><strong>雷电 4 外接盒</strong>（¥200–400 + 自购 NVMe）：实测 2.7–3.2GB/s，适合 Mac mini M6 与素材归档。</li>
+            <li><strong>雷电 5 外接盒</strong>（¥500–999 + 自购 NVMe）：实测 6–7GB/s，<strong>必须主机原生支持雷电 5</strong>（M5 Pro/Max/Ultra）才跑满。</li>
+            <li><strong>显示器最优解</strong>：27" 4K IPS（¥1,500–3,000，带 Type-C 65W+）开 macOS 1440p 缩放已足够日常办公；对字体有洁癖再看第三方 27" 5K（¥3,000–6,000）。</li>
+            <li><strong>Apple Studio Display 2026</strong>（¥11,999–17,499）买的是工业设计+六扬声器一体体验；纳米玻璃 +¥2,500 仅限强背光环境。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Full 2026 Lineup Collapsible -->
+      <details class="lineup-details">
+        <summary>展开查看：2026 年 12 月 Apple 中国官网在售 Mac 全系核验表（{LINEUP_ROWS.length} 档）</summary>
+        <div class="table-wrap" style="border-top-left-radius:0; border-top-right-radius:0; border-top:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>机型</th>
+                <th>芯片</th>
+                <th>标配内存 / 存储</th>
+                <th>内存带宽</th>
+                <th>关键特征</th>
+                <th>官方起价</th>
+                <th>教育优惠</th>
+                <th>一句话点评</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LINEUP_ROWS.map((row) => (
+                <tr>
+                  <td>
+                    <a href={row.url} target="_blank" rel="noopener noreferrer"><strong>{row.model}</strong></a>
+                  </td>
+                  <td class="mono" style="white-space:nowrap;">{row.chip}</td>
+                  <td class="mono">{row.baseSpec}</td>
+                  <td class="mono" style="white-space:nowrap;">{row.bandwidth}</td>
+                  <td>{row.weightOrPorts}</td>
+                  <td class="mono" style="white-space:nowrap;"><strong>{row.price}</strong></td>
+                  <td class="mono" style="white-space:nowrap; color:var(--ok);">{row.eduPrice}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Channels & AppleCare+ -->
+  <section class="section" id="channels">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Step 03 · Channel & Warranty</span>
+        <h2>渠道怎么挑、AppleCare+ 值不值买</h2>
+        <p class="section-lead">
+          记住一个容易被忽略的国行优势：中国大陆购买的 Mac 除整机 1 年保修外，<strong>主要部件（主板/CPU/内存/SSD/电源/屏/键盘）依法享有 2 年三包保修</strong>。
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="table-wrap">
+          <table style="min-width: 480px;">
+            <thead>
+              <tr>
+                <th>渠道</th>
+                <th>价格特征</th>
+                <th>保修与风险</th>
+                <th>结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CHANNEL_ROWS.map((ch) => (
+                <tr>
+                  <td><strong>{ch.name}</strong></td>
+                  <td>{ch.pricing}</td>
+                  <td>{ch.warranty}</td>
+                  <td>
+                    <span class={`badge badge-${ch.tone}`}>{ch.verdict}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table style="min-width: 420px;">
+            <thead>
+              <tr>
+                <th>机型（3 年 AC+）</th>
+                <th>官方价</th>
+                <th>购买建议</th>
+              </tr>
+            </thead>
+            <tbody>
+              {APPLECARE_ROWS.map((ac) => (
+                <tr>
+                  <td><strong>{ac.device}</strong></td>
+                  <td class="mono" style="white-space:nowrap;">{ac.fee}</td>
+                  <td>
+                    <span class={`badge ${ac.recommend ? 'badge-ok' : 'badge-warn'}`} style="margin-right:6px;">
+                      {ac.recommend ? '可考虑' : '通常可省'}
+                    </span>
+                    <span style="font-size:0.84rem; color:var(--muted);">{ac.advice}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-Persona Optimal Matrix -->
+  <section class="section" id="matrix">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Step 04 · Final Matrix</span>
+        <h2>七类典型画像最优推荐矩阵</h2>
+        <p class="section-lead">
+          默认全部展示（无 JS 也可完整阅读）。点按任一卡片进入独立详情页，查看完整 TCO 账本、升级触发条件与官方出处。
+        </p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="按设备形态筛选">
+        <button class="opt-btn" type="button" data-filter="all" aria-pressed="true">全部（7）</button>
+        <button class="opt-btn" type="button" data-filter="stop" aria-pressed="false">先别买</button>
+        <button class="opt-btn" type="button" data-filter="laptop" aria-pressed="false">笔记本</button>
+        <button class="opt-btn" type="button" data-filter="desktop" aria-pressed="false">桌面机</button>
+        <button class="opt-btn" type="button" data-filter="dual" aria-pressed="false">双机组合</button>
+      </div>
+
+      <div class="pick-grid" id="pick-grid">
+        {PICK_PROFILES.map((pick) => (
+          <article class="pick-card" data-category={pick.category}>
+            <div class="pick-card-top">
+              <span class="pick-code">#{pick.code} · {pick.categoryLabel}</span>
+              <span class={`badge badge-${pick.verdictTone}`}>{pick.verdictBadge}</span>
+            </div>
+            <h3>{pick.title}</h3>
+            <p class="pick-sub">{pick.subtitle}</p>
+            <div class="pick-model-box">
+              <div class="pick-model-name">{pick.primaryModel}</div>
+              <div class="pick-model-price">{pick.priceDisplay} · {pick.eduPriceDisplay}</div>
+            </div>
+            <p style="font-size:0.84rem; color:var(--stop);">
+              <strong>别多花：</strong>{pick.doNotBuy[0]}
+            </p>
+            <div class="pick-card-foot">
+              <a href={withBase(`/picks/${pick.slug}/`)}>查看完整账本 →</a>
+              <a href={pick.officialUrl} target="_blank" rel="noopener noreferrer" style="color:var(--muted); font-weight:500;">官方页</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Official Sources -->
+  <section class="section" id="sources">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Methodology & Sources</span>
+        <h2>官方依据与核验边界</h2>
+        <p class="section-lead">
+          所有硬规格与起售价核验自 Apple 中国大陆官网（{UPDATED_AT}）。定制升配价差、第三方雷电硬盘盒与本地 LLM 速率基于公开实测范围整理，购买前请以官方结账页为准。
+        </p>
+      </div>
+      <div class="source-grid">
+        {SOURCE_LINKS.map((src) => (
+          <a class="source-item" href={src.url} target="_blank" rel="noopener noreferrer">
+            <strong>{src.title}</strong>
+            <span>{src.scope}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ pickJson, slopeJson }}>
+    (function () {
+      const picks = JSON.parse(pickJson);
+      const slopeSteps = JSON.parse(slopeJson);
+
+      // Gate 0
+      const gateChecks = Array.from(document.querySelectorAll('.gate-check'));
+      const gateResult = document.getElementById('gate-result');
+      const gateBadge = document.getElementById('gate-badge');
+      function updateGate() {
+        const count = gateChecks.filter((el) => el.checked).length;
+        if (!gateResult || !gateBadge) return;
+        if (count === 0) {
+          gateResult.classList.remove('is-upgrade');
+          gateResult.innerHTML = '<strong>当前结论：最优解是不买，省下 100%。</strong>如果你一项都没勾选，说明你只是测评看多了。关掉官网，省下的预算留给真正需要时。';
+          gateBadge.textContent = '建议先停';
+          gateBadge.className = 'badge badge-stop';
+        } else if (count === 1) {
+          gateResult.classList.remove('is-upgrade');
+          gateResult.innerHTML = '<strong>当前结论：先观察或小成本排障。</strong>只命中 1 项痛点，建议先清理磁盘/关掉后台常驻应用，观察 2 周确认真是硬件瓶颈后再下单。';
+          gateBadge.textContent = '再等等';
+          gateBadge.className = 'badge badge-warn';
+        } else {
+          gateResult.classList.add('is-upgrade');
+          gateResult.innerHTML = '<strong>当前结论：确实值得换机（命中 ' + count + ' 项）。</strong>你遇到的是真实生产力瓶颈。直接往下滚到「决策器」锁死型号与预算帽。';
+          gateBadge.textContent = '建议换机';
+          gateBadge.className = 'badge badge-ok';
+        }
+      }
+      gateChecks.forEach((el) => el.addEventListener('change', updateGate));
+
+      // 4-step Finder
+      const state = {
+        workload: 'dev',
+        mobility: 'hybrid',
+        gear: 'yes',
+        budget: '20k',
+      };
+
+      function decideSlug() {
+        if (state.workload === 'none') return 'keep-your-old-mac';
+        if (state.workload === 'light') return 'budget-light-office';
+        if (state.workload === 'dev') {
+          if (state.mobility === 'desk') {
+            return state.gear === 'yes' ? 'desk-mini-sweet-spot' : 'mobile-dev-sweet-spot';
+          }
+          if (state.budget === '30k' && state.mobility === 'always') return 'pro-portable-creator';
+          return 'mobile-dev-sweet-spot';
+        }
+        // heavy
+        if (state.budget === '10k') {
+          return state.mobility === 'desk' && state.gear === 'yes'
+            ? 'desk-mini-sweet-spot'
+            : 'mobile-dev-sweet-spot';
+        }
+        if (state.mobility === 'desk') return 'studio-workstation';
+        if (state.mobility === 'hybrid' && state.budget === '30k') return 'studio-plus-air-dual';
+        return 'pro-portable-creator';
+      }
+
+      function renderFinder() {
+        const slug = decideSlug();
+        const pick = picks.find((p) => p.slug === slug) || picks[0];
+        const set = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        const badge = document.getElementById('out-badge');
+        if (badge) {
+          badge.textContent = pick.verdictBadge;
+          badge.className = 'badge badge-' + pick.verdictTone;
+        }
+        set('out-code', '画像 #' + pick.code);
+        set('out-model', pick.primaryModel);
+        set('out-config', pick.primaryConfig);
+        set('out-price', pick.priceDisplay);
+        set('out-edu', pick.eduPriceDisplay);
+        set('out-reason', pick.tcoNote);
+        set('out-dont', pick.doNotBuy);
+        set('out-alt', pick.alternative + ' · ' + pick.bestChannel);
+        const link = document.getElementById('out-link');
+        if (link) link.setAttribute('href', pick.detailUrl);
+      }
+
+      document.querySelectorAll('.opt-btn[data-q]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const q = btn.getAttribute('data-q');
+          const v = btn.getAttribute('data-v');
+          if (!q || !v) return;
+          state[q] = v;
+          document.querySelectorAll('.opt-btn[data-q="' + q + '"]').forEach((b) => {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          renderFinder();
+        });
+      });
+
+      // Slippery Slope Caliper + Diderot Addons
+      let currentSlopeIdx = 5;
+      const slopeNodes = Array.from(document.querySelectorAll('[data-slope-idx]'));
+      const addonChecks = Array.from(document.querySelectorAll('.addon-check'));
+
+      function formatRmb(n) {
+        return 'RMB ' + n.toLocaleString('en-US');
+      }
+
+      function renderSlope() {
+        const s = slopeSteps[currentSlopeIdx] || slopeSteps[0];
+        const addonSum = addonChecks
+          .filter((el) => el.checked)
+          .reduce((acc, el) => acc + Number(el.value || 0), 0);
+
+        const badge = document.getElementById('slope-badge');
+        if (badge) {
+          badge.textContent = s.tagLabel;
+          const tone =
+            s.tag === 'sweet' ? 'ok' : s.tag === 'trap' || s.tag === 'stop' ? 'stop' : 'accent';
+          badge.className = 'badge badge-' + tone;
+        }
+        const set = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        set('slope-delta', '相对上一档 ' + s.deltaFromPrev);
+        set('slope-title', s.label);
+        set('slope-gain', s.realGain);
+        set('slope-warn', s.watchOut);
+        set('slope-price', formatRmb(s.price));
+        set('slope-spec', s.memory + ' / ' + s.storage);
+        set('slope-bw', s.bandwidth);
+        set('slope-total', formatRmb(s.price + addonSum));
+      }
+
+      slopeNodes.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentSlopeIdx = Number(btn.getAttribute('data-slope-idx') || 0);
+          slopeNodes.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          renderSlope();
+        });
+      });
+      addonChecks.forEach((el) => el.addEventListener('change', renderSlope));
+
+      // Local LLM vs Cloud API Calculator
+      const llmExtra = document.getElementById('llm-extra');
+      const llmMonthly = document.getElementById('llm-monthly');
+      function renderLlm() {
+        if (!llmExtra || !llmMonthly) return;
+        const extra = Number(llmExtra.value);
+        const monthly = Number(llmMonthly.value);
+        const months = Math.round(extra / monthly);
+        const years = (months / 12).toFixed(1);
+        document.getElementById('llm-extra-val').textContent = '¥' + extra.toLocaleString('en-US');
+        document.getElementById('llm-monthly-val').textContent = '¥' + monthly + ' / 月';
+        document.getElementById('llm-years').textContent = years + ' 年（' + months + ' 个月）';
+        const verdict = document.getElementById('llm-verdict');
+        if (verdict) {
+          if (months >= 48) {
+            verdict.textContent = '结论：这笔钱够买 4 年以上云端旗舰模型。除非数据绝对不能出内网或搞科研调优，否则买云端更划算。';
+          } else if (months >= 24) {
+            verdict.textContent = '结论：大约 2–4 年回本。如果你每天高频调用本地离线工作流，可以考虑 64GB 档位。';
+          } else {
+            verdict.textContent = '结论：不到 2 年就能回本，高频重度本地/API 消耗者上大内存确实有经济账支撑。';
+          }
+        }
+      }
+      if (llmExtra && llmMonthly) {
+        llmExtra.addEventListener('input', renderLlm);
+        llmMonthly.addEventListener('input', renderLlm);
+      }
+
+      // Filter Matrix
+      const filterBtns = Array.from(document.querySelectorAll('.filter-bar [data-filter]'));
+      const pickCards = Array.from(document.querySelectorAll('#pick-grid .pick-card'));
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          pickCards.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            card.hidden = filter !== 'all' && cat !== filter;
+          });
+        });
+      });
+
+      renderFinder();
+      renderSlope();
+      renderLlm();
+    })();
+  </script>
+</BaseLayout>

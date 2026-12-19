@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PICK_PROFILES, type PickProfile } from '../../data/macData';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return PICK_PROFILES.map((pick) => ({
+    params: { slug: pick.slug },
+    props: { pick },
+  }));
+}
+
+interface Props {
+  pick: PickProfile;
+}
+
+const { pick } = Astro.props;
+const tcoTotal = pick.tcoItems.reduce((sum, item) => sum + item.cost, 0);
+---
+
+<BaseLayout
+  title={`${pick.title}：${pick.primaryModel} — 止损买 Mac`}
+  description={pick.tcoNote}
+>
+  <section class="detail-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href={withBase('/')}>首页</a> / <a href={withBase('/#matrix')}>七类结论</a> / 画像 #{pick.code}
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <span class={`badge badge-${pick.verdictTone}`}>{pick.verdictBadge}</span>
+        <span class="mono" style="font-size:0.82rem; color:var(--muted);">{pick.categoryLabel}</span>
+      </div>
+      <h1 style="font-size:clamp(1.75rem, 3.6vw, 2.55rem); font-weight:700;">{pick.title}</h1>
+      <p class="section-lead" style="margin-top:8px;">{pick.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container detail-grid">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <span class="eyebrow">主推最优解</span>
+          <h2 style="font-size:1.45rem; margin-top:6px;">{pick.primaryModel}</h2>
+          <p style="color:var(--muted); margin-top:4px;">{pick.primaryConfig}</p>
+          <div class="out-price-box" style="margin-top:14px;">
+            <span class="out-price">{pick.priceDisplay}</span>
+            <span class="out-edu">{pick.eduPriceDisplay}</span>
+          </div>
+          <div class="spec-grid">
+            {pick.specs.map((spec) => (
+              <div class="stat-cell">
+                <span class="k">{spec.label}</span>
+                <span class="v">{spec.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.15rem; margin-bottom:12px;">为什么这是最优选</h3>
+          <ul class="stop-list">
+            {pick.whyItWins.map((reason) => (
+              <li>{reason}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card" style="border-color:#f4c2bd; background:#fffafa;">
+          <h3 style="font-size:1.15rem; color:var(--stop); margin-bottom:12px;">千万别多花的钱</h3>
+          <ul class="stop-list">
+            {pick.doNotBuy.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <aside style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <h3 style="font-size:1.1rem; margin-bottom:10px;">落地总成本（TCO）参考</h3>
+          <div class="table-wrap" style="border-radius:var(--radius-sm);">
+            <table style="min-width: 100%;">
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>参考价</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pick.tcoItems.map((item) => (
+                  <tr>
+                    <td>
+                      <strong>{item.item}</strong>
+                      <div style="font-size:0.78rem; color:var(--muted);">{item.note}</div>
+                    </td>
+                    <td class="mono" style="white-space:nowrap;">
+                      ¥{item.cost.toLocaleString('en-US')}
+                    </td>
+                  </tr>
+                ))}
+                <tr>
+                  <td><strong>估算合计</strong></td>
+                  <td class="mono" style="font-weight:700; color:var(--accent);">
+                    ¥{tcoTotal.toLocaleString('en-US')}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">{pick.tcoNote}</p>
+        </div>
+
+        <div class="card">
+          <div class="out-block" style="border-top:0; padding-top:0;">
+            <div class="out-block-title">省钱平替</div>
+            <p>{pick.alternative}（{pick.alternativePrice}）</p>
+          </div>
+          <div class="out-block" style="margin-top:12px;">
+            <div class="out-block-title">什么时候才值得再升一档</div>
+            <p>{pick.upgradeTrigger}</p>
+          </div>
+          <div class="out-block" style="margin-top:12px;">
+            <div class="out-block-title">推荐购买渠道</div>
+            <p>{pick.bestChannel}</p>
+          </div>
+          <div class="out-block" style="margin-top:12px;">
+            <div class="out-block-title">AppleCare+ 建议</div>
+            <p>{pick.appleCareAdvice}</p>
+          </div>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-primary" href={pick.officialUrl} target="_blank" rel="noopener noreferrer">
+              {pick.officialLabel} ↗
+            </a>
+            <a class="btn btn-secondary" href={withBase('/#matrix')}>返回矩阵</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="container" style="margin-top:28px;">
+      <div class="card">
+        <span class="eyebrow">切换其他画像</span>
+        <div class="other-picks">
+          {PICK_PROFILES.map((item) => (
+            <a
+              class={item.slug === pick.slug ? 'btn btn-primary' : 'btn btn-secondary'}
+              href={withBase(`/picks/${item.slug}/`)}
+            >
+              #{item.code} {item.title}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
