@@ -106,7 +106,7 @@ const showcaseDevices = [
       <div class="flow-strip" aria-label="三步选购流程">
         <span class="flow-chip is-active"><span class="flow-num">1</span>先判要不要换</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
-        <span class="flow-chip"><span class="flow-num">2</span>点选 3 个日常习惯</span>
+        <span class="flow-chip"><span class="flow-num">2</span>填 4 个大白话问题</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
         <span class="flow-chip"><span class="flow-num">3</span>带走止损处方签</span>
       </div>
@@ -164,7 +164,7 @@ const showcaseDevices = [
             </div>
             <div class="gate-grid">
               <label class="check-pill">
-                <input type="checkbox" class="gate-check" />
+                <input type="checkbox" class="gate-check" data-pain="ram" />
                 <span>内存压力长期黄/红，开几个软件就频繁卡顿</span>
               </label>
               <label class="check-pill">
@@ -190,9 +190,20 @@ const showcaseDevices = [
             <div class="step-header">
               <div class="step-label">
                 <span class="step-badge">2</span>
-                <span>只问 3 个大白话问题</span>
+                <span>填 4 个大白话问题（含防降级校验）</span>
               </div>
               <span class="pill pill-accent" id="wizard-mode">预览模式</span>
+            </div>
+
+            <div class="q-row">
+              <span class="q-title">你现在这台电脑多大内存？（防降级校验）</span>
+              <div class="choice-row">
+                <button class="choice-btn" type="button" data-q="currentRam" data-v="none" aria-pressed="true">没有 / 不知道</button>
+                <button class="choice-btn" type="button" data-q="currentRam" data-v="8" aria-pressed="false">8 GB</button>
+                <button class="choice-btn" type="button" data-q="currentRam" data-v="16" aria-pressed="false">16 GB</button>
+                <button class="choice-btn" type="button" data-q="currentRam" data-v="32" aria-pressed="false">24 – 36 GB</button>
+                <button class="choice-btn" type="button" data-q="currentRam" data-v="48" aria-pressed="false">48 GB+</button>
+              </div>
             </div>
 
             <div class="q-row">
@@ -550,6 +561,7 @@ const showcaseDevices = [
 
       const state = {
         forcePick: false,
+        currentRam: 'none',
         workload: 'dev',
         mobility: 'hybrid',
         gear: 'yes',
@@ -576,16 +588,50 @@ const showcaseDevices = [
 
       function decideSlug() {
         const checkedCount = gateChecks.filter((el) => el.checked).length;
+        const ramPain = gateChecks.some((el) => el.checked && el.getAttribute('data-pain') === 'ram');
+
+        // Step 1: No real pain and didn't skip -> stop buying
         if (!state.forcePick && checkedCount === 0) return 'keep-your-old-mac';
-        if (state.workload === 'light') return 'budget-light-office';
+
+        // Anti-downgrade guard: already on 48GB+ and only light/dev workload -> keep current Mac
+        if (state.currentRam === '48' && state.workload !== 'heavy') {
+          return 'keep-your-old-mac';
+        }
+
+        // Anti-downgrade guard: already on 48GB+ with heavy workload -> only Studio makes sense
+        if (state.currentRam === '48' && state.workload === 'heavy') {
+          return state.mobility === 'desk' || state.budget === '30k'
+            ? 'studio-workstation'
+            : 'keep-your-old-mac';
+        }
+
+        // Light workload
+        if (state.workload === 'light') {
+          if (state.mobility === 'desk' && state.gear === 'yes') return 'desk-mini-sweet-spot';
+          return 'budget-light-office';
+        }
+
+        // Dev / multitasking workload
         if (state.workload === 'dev') {
           if (state.mobility === 'desk') {
-            return state.gear === 'yes' ? 'desk-mini-sweet-spot' : 'mobile-dev-sweet-spot';
+            if (state.gear === 'no') return 'mobile-dev-sweet-spot';
+            if (state.budget === '30k' || (state.budget === '20k' && (ramPain || state.currentRam === '32'))) {
+              return 'studio-workstation';
+            }
+            return 'desk-mini-sweet-spot';
           }
-          if (state.budget === '30k' && state.mobility === 'always') return 'pro-portable-creator';
+          if (state.mobility === 'hybrid' && state.budget === '30k') {
+            return ramPain || state.currentRam === '32'
+              ? 'studio-plus-air-dual'
+              : 'pro-portable-creator';
+          }
+          if ((state.mobility === 'always' || ramPain || state.currentRam === '32') && state.budget !== '10k') {
+            return 'pro-portable-creator';
+          }
           return 'mobile-dev-sweet-spot';
         }
-        // heavy
+
+        // Heavy workload
         if (state.budget === '10k') {
           return state.mobility === 'desk' && state.gear === 'yes'
             ? 'desk-mini-sweet-spot'
@@ -646,7 +692,16 @@ const showcaseDevices = [
         set('rx-spec', currentPick.primaryConfig);
         set('rx-price', currentPick.priceDisplay);
         set('rx-edu', currentPick.eduPriceDisplay);
-        set('rx-dont', currentPick.doNotBuy);
+        const ramPain = gateChecks.some((el) => el.checked && el.getAttribute('data-pain') === 'ram');
+        let dontText = currentPick.doNotBuy;
+        if (state.currentRam === '48' && currentPick.slug === 'keep-your-old-mac') {
+          dontText = '你已有 48GB 内存，千万别降级买 16GB/24GB！先查 Swap 是否真爆表（活动监视器），多数只是浏览器/Electron 应用缓存堆积。';
+        } else if (state.currentRam === '48' && currentPick.slug === 'studio-workstation') {
+          dontText = '你已有 48GB 内存，不要再买 36GB 基础款！真要升级请直接上 Mac Studio 64GB（约 ¥22,999）或先确认 Swap 长期 > 10GB。';
+        } else if (state.currentRam === '32' && ramPain && currentPick.priceRmb < 17000) {
+          dontText = '你现有内存已在 24–36GB 档且仍觉吃紧，不要买同容量或更小内存；建议直接盯紧 48GB/64GB 或先清理常驻进程。';
+        }
+        set('rx-dont', dontText);
         set('rx-alt', currentPick.alternative + '（' + currentPick.alternativePrice + '）');
         set('rx-channel', currentPick.bestChannel);
         const detailLink = document.getElementById('rx-detail');
