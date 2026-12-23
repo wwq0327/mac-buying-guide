@@ -97,6 +97,13 @@ export interface SourceLink {
   scope: string;
 }
 
+export interface LocalModelRow {
+  model: string;
+  weights: string;
+  comfortableRam: string;
+  note: string;
+}
+
 export const PICK_PROFILES: PickProfile[] = [
   {
     slug: 'keep-your-old-mac',
@@ -253,7 +260,7 @@ export const PICK_PROFILES: PickProfile[] = [
     image: '/images/mac-mini.jpg',
     imageAlt: 'Mac mini 官方实拍图（手托银色机身）',
     imageTone: 'white',
-    tcoNote: '若需重度多开则升级至 24GB 内存；大文件放雷电 4 外接盘',
+    tcoNote: '若需重度多开或偶尔跑 7B–14B 本地模型，加约 ¥1,500 升 24GB（约 ¥9,999）；大文件放雷电 4 外接盘',
     alternative: 'Mac mini M6 标配 16GB/256GB + 雷电 4 外接硬盘盒 + 2TB NVMe',
     alternativePrice: '约 RMB 7,900–8,400',
     doNotBuy: [
@@ -402,7 +409,7 @@ export const PICK_PROFILES: PickProfile[] = [
     whyItWins: [
       '反直觉的数学真相：Studio（¥19,999）+ Air 13"（¥8,499）= ¥28,498，比单台 MBP 16" M5 Max（¥31,999）还省 ¥3,501。',
       '出门时你背的是 1.23 kg、静音长续航的 Air；回家时你面对的是零噪音、高带宽的 Studio，两头都不将就。',
-      '工作文件通过 Git / iCloud Drive / 局域网同步，故障还能互为热备机，不影响交付。'
+      '工作文件通过 Git / iCloud Drive / 局域网同步，装个 Tailscale 还能随时远程连回家（iPad 也能当瘦客户端），故障时互为热备机。'
     ],
     upgradeTrigger: '如果外出也需要重度视频渲染/编译而非远程连回家，请改为单台 14" M5 Pro 或 16" M5 Max。',
     bestChannel: '两台均可走教育商店（合计再省约 ¥2,400）或大促补贴',
@@ -419,7 +426,61 @@ export const PICK_PROFILES: PickProfile[] = [
       { item: 'Mac Studio M5 Max (36/512)', cost: 19999, note: '固定算力底座' },
       { item: 'MacBook Air 13" M5 (16/512)', cost: 8499, note: '随身轻装终端' }
     ]
+  },
+  {
+    slug: 'local-ai-workstation',
+    code: '07',
+    category: 'desktop',
+    categoryLabel: '桌面主力 · 本地 AI 长驻',
+    title: '本地大模型 / Personal Agent 长驻',
+    subtitle: '要在自己机器上常跑 30B–70B 量化模型、知识库或 24 小时 Agent，且预算撑得住',
+    verdictBadge: '本地 AI 理性分水岭',
+    verdictTone: 'accent',
+    primaryModel: 'Mac Studio (M5 Max)',
+    primaryConfig: '64GB 统一内存 · 1TB SSD · 40 核 GPU · 614 GB/s 带宽',
+    priceRmb: 25249,
+    priceDisplay: '约 RMB 25,249',
+    eduPriceDisplay: '教育优惠约 RMB 23,649',
+    image: '/images/mac-studio.png',
+    imageAlt: 'Mac Studio M5 Max 官方正面银色机身图',
+    imageTone: 'white',
+    tcoNote: '64GB 是能从容放下 70B 级 4-bit 模型 + 系统/软件余量的入场线；硬盘靠 1TB 内置或雷电 5 外接盘，别再上 128GB',
+    alternative: 'Mac Studio M5 Max (36GB/512GB) 先跑 30B 级模型，确认不够再升级',
+    alternativePrice: 'RMB 19,999',
+    doNotBuy: [
+      '没实测过内存压力就直接加 ¥15,000 上 128GB：先确认 64GB 真放不下再升',
+      '不要把预算先花在 2TB/4TB 内置盘上：硬盘可外接，统一内存不能后装',
+      '不要为了“一步到位”摸 M5 Ultra（¥46,999 起）：没有明确商业用途或超大模型需求，多花的钱够买多年云端旗舰'
+    ],
+    whyItWins: [
+      '40 核 GPU + 614 GB/s 带宽：70B 级 4-bit 量化权重约 38–45GB，再留 8–12GB 给 macOS、浏览器、IDE、Docker 与 KV Cache，64GB 仍有余量，不用为了聊天关掉所有软件。',
+      '64GB 是本地 AI 的理性分水岭：比 36GB 基础款多约 ¥3,000，却能从“勉强跑 30B”跨到“舒服跑 70B”；又比 128GB 省约 ¥12,000。',
+      '桌面固定机身散热冗余充足，适合 24 小时常驻 Agent、本地服务与批量任务；出门带轻薄本或 iPad，通过 Tailscale 远程连回家即可。'
+    ],
+    upgradeTrigger: '模型权重 + 常驻服务 + KV Cache 实测长期顶满 64GB（内存压力长期红、频繁 Swap），或明确要跑 120B 级 / 多模型并行 / 私有化部署时，才看 Mac Studio M5 Ultra（¥46,999 起，96GB–512GB）。',
+    bestChannel: '教育商店或官方翻新蹲 64GB 定制款（定制机通常不参与平台补贴）',
+    appleCareAdvice: '可选可不选（¥1,599）；桌面固定摆放，国行主要部件自带 2 年三包。',
+    officialUrl: 'https://www.apple.com.cn/mac-studio/',
+    officialLabel: 'Apple 官网：Mac Studio',
+    specs: [
+      { label: '芯片', value: 'Apple M5 Max (40 核 GPU)' },
+      { label: '内存 / 存储', value: '64GB / 1TB' },
+      { label: '内存带宽', value: '614 GB/s' },
+      { label: '参考定价', value: '约 RMB 25,249' }
+    ],
+    tcoItems: [
+      { item: 'Mac Studio M5 Max (64GB/1TB)', cost: 25249, note: '36/512 基础款 ¥19,999 + 内存约 ¥3,000 + 硬盘约 ¥2,250 估算' },
+      { item: '雷电 5 外接硬盘盒 + 2TB NVMe（可选）', cost: 1600, note: '素材/模型归档，实测 6–7 GB/s' }
+    ]
   }
+];
+
+export const LOCAL_MODEL_ROWS: LocalModelRow[] = [
+  { model: '8B', weights: '4–6 GB', comfortableRam: '16 GB 可跑', note: '和浏览器、文档同开不紧张' },
+  { model: '14B', weights: '8–10 GB', comfortableRam: '24 GB 起步', note: '16GB 能跑，但要多关几个应用' },
+  { model: '32B', weights: '17–22 GB', comfortableRam: '32–36 GB 起步', note: '24GB 很紧，建议 36GB 以上' },
+  { model: '70B', weights: '38–45 GB', comfortableRam: '64 GB 舒适', note: '36GB 放不下，需 64GB 档' },
+  { model: '120B', weights: '65–80 GB', comfortableRam: '96–128 GB', note: '64GB 只能靠更低量化硬塞，建议 Ultra 96GB+' }
 ];
 
 export const SLOPE_STEPS: SlopeStep[] = [

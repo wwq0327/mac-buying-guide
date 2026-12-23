@@ -9,6 +9,7 @@ import {
   CHANNEL_ROWS,
   APPLECARE_ROWS,
   SOURCE_LINKS,
+  LOCAL_MODEL_ROWS,
 } from '../data/macData';
 
 const pickJson = JSON.stringify(
@@ -106,7 +107,7 @@ const showcaseDevices = [
       <div class="flow-strip" aria-label="三步选购流程">
         <span class="flow-chip is-active"><span class="flow-num">1</span>先判要不要换</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
-        <span class="flow-chip"><span class="flow-num">2</span>填 4 个大白话问题</span>
+        <span class="flow-chip"><span class="flow-num">2</span>填 5 个大白话问题</span>
         <span class="flow-arrow" aria-hidden="true">→</span>
         <span class="flow-chip"><span class="flow-num">3</span>带走止损处方签</span>
       </div>
@@ -190,7 +191,7 @@ const showcaseDevices = [
             <div class="step-header">
               <div class="step-label">
                 <span class="step-badge">2</span>
-                <span>填 4 个大白话问题（含防降级校验）</span>
+                <span>填 5 个大白话问题（含防降级校验）</span>
               </div>
               <span class="pill pill-accent" id="wizard-mode">预览模式</span>
             </div>
@@ -212,6 +213,16 @@ const showcaseDevices = [
                 <button class="choice-btn" type="button" data-q="workload" data-v="light" aria-pressed="false">网页 / 文档 / 学习</button>
                 <button class="choice-btn" type="button" data-q="workload" data-v="dev" aria-pressed="true">办公 + 开发 / 多开</button>
                 <button class="choice-btn" type="button" data-q="workload" data-v="heavy" aria-pressed="false">重度剪辑 / 渲染 / 本地 AI</button>
+              </div>
+            </div>
+
+            <div class="q-row">
+              <span class="q-title">要在本机跑本地大模型吗？（决定要多少内存）</span>
+              <div class="choice-row">
+                <button class="choice-btn" type="button" data-q="localAI" data-v="none" aria-pressed="true">不跑，云端为主</button>
+                <button class="choice-btn" type="button" data-q="localAI" data-v="small" aria-pressed="false">偶尔跑 7B–14B</button>
+                <button class="choice-btn" type="button" data-q="localAI" data-v="mid" aria-pressed="false">常跑 30B 级</button>
+                <button class="choice-btn" type="button" data-q="localAI" data-v="large" aria-pressed="false">70B+ / 私有化</button>
               </div>
             </div>
 
@@ -365,6 +376,9 @@ const showcaseDevices = [
             <p style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
               Studio M5 Max 从 36GB 升到 128GB 要多花 <strong>¥15,000</strong>（教育价约 ¥10,800）。拖一下看看够买几年云端旗舰。
             </p>
+            <p style="font-size:0.82rem; color:var(--muted); margin-top:6px;">
+              真正决定本地体验的是两个数：<strong>统一内存容量</strong>（能装多大模型）与<strong>内存带宽</strong>（大致影响生成速度，614 GB/s 约是 307 GB/s 的两倍）。实际速度还受模型架构、量化方式和推理框架影响，带宽翻倍不等于速度翻倍。
+            </p>
             <div class="range-row">
               <label for="llm-extra">
                 <span>为本地 AI 多花的硬件差价</span>
@@ -398,6 +412,38 @@ const showcaseDevices = [
               <li><strong>Studio Display 2026</strong>（¥11,999–17,499）买的是工业设计+六扬声器一体体验；纳米玻璃 +¥2,500 仅限强背光环境。</li>
             </ul>
           </div>
+        </div>
+
+        <div class="tool-box" style="margin-top:24px;">
+          <h3 style="font-size:1.18rem; margin-bottom:6px;">本地大模型内存门槛（以 4-bit 量化为例）</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+            权重只占一部分：还要给 macOS、浏览器、IDE、Docker、KV Cache 和常驻 Agent 留 <strong>8–12GB</strong>。所以“32GB 能跑 32B”和“32GB 能舒服地用 32B 办公”是两回事。
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>模型规模</th>
+                  <th>4-bit 权重占用</th>
+                  <th>舒适内存档</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LOCAL_MODEL_ROWS.map((row) => (
+                  <tr>
+                    <td class="mono"><strong>{row.model}</strong></td>
+                    <td class="mono" style="white-space:nowrap;">{row.weights}</td>
+                    <td style="white-space:nowrap;">{row.comfortableRam}</td>
+                    <td>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:10px;">
+            以上为社区经验值（参考 <a href="https://x.com/Stanleysobest/status/2135616140080828783" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@Stanleysobest · 2026-12-23</a>），仅作量级估算；实际占用随模型架构、量化方式与上下文长度浮动。按此表：偶尔 7B–14B 选 24GB 档，常跑 30B 级选 36GB 档，70B+ 选 64GB 档，120B 级再看 Ultra 96GB+。
+          </p>
         </div>
       </div>
 
@@ -486,13 +532,13 @@ const showcaseDevices = [
   <section class="section" id="matrix">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">All 7 Prescriptions</span>
-        <h2>全部七类画像 · 真机速览</h2>
+        <span class="eyebrow">All 8 Prescriptions</span>
+        <h2>全部八类画像 · 真机速览</h2>
         <p>懒得做问卷？直接找最像你的那一张卡片，点进去看完整 TCO 账本。</p>
       </div>
 
       <div class="filter-bar" role="group" aria-label="按设备形态筛选">
-        <button class="choice-btn" type="button" data-filter="all" aria-pressed="true">全部（7）</button>
+        <button class="choice-btn" type="button" data-filter="all" aria-pressed="true">全部（8）</button>
         <button class="choice-btn" type="button" data-filter="stop" aria-pressed="false">先别买</button>
         <button class="choice-btn" type="button" data-filter="laptop" aria-pressed="false">笔记本</button>
         <button class="choice-btn" type="button" data-filter="desktop" aria-pressed="false">桌面机</button>
@@ -563,6 +609,7 @@ const showcaseDevices = [
         forcePick: false,
         currentRam: 'none',
         workload: 'dev',
+        localAI: 'none',
         mobility: 'hybrid',
         gear: 'yes',
         budget: '20k',
@@ -593,16 +640,39 @@ const showcaseDevices = [
         // Step 1: No real pain and didn't skip -> stop buying
         if (!state.forcePick && checkedCount === 0) return 'keep-your-old-mac';
 
+        // Local LLM: 70B+ needs 64GB unified memory -> Studio 64GB is the rational entry
+        if (state.localAI === 'large') {
+          if (state.budget === '10k') {
+            return state.mobility === 'desk' && state.gear === 'yes' ? 'desk-mini-sweet-spot' : 'mobile-dev-sweet-spot';
+          }
+          return 'local-ai-workstation';
+        }
+
         // Anti-downgrade guard: already on 48GB+ and only light/dev workload -> keep current Mac
         if (state.currentRam === '48' && state.workload !== 'heavy') {
           return 'keep-your-old-mac';
         }
 
-        // Anti-downgrade guard: already on 48GB+ with heavy workload -> only Studio makes sense
+        // Anti-downgrade guard: already on 48GB+ with heavy workload -> go straight to 64GB Studio
         if (state.currentRam === '48' && state.workload === 'heavy') {
           return state.mobility === 'desk' || state.budget === '30k'
-            ? 'studio-workstation'
+            ? 'local-ai-workstation'
             : 'keep-your-old-mac';
+        }
+
+        // Local LLM: 30B-class models fit comfortably from 36GB upward
+        if (state.localAI === 'mid') {
+          if (state.budget === '10k') {
+            return state.mobility === 'desk' && state.gear === 'yes' ? 'desk-mini-sweet-spot' : 'mobile-dev-sweet-spot';
+          }
+          if (state.mobility === 'hybrid' && state.budget === '30k') return 'studio-plus-air-dual';
+          return 'studio-workstation';
+        }
+
+        // Local LLM: occasional 7B–14B -> 24GB config (mini M6 or Air 13")
+        if (state.localAI === 'small') {
+          if (state.mobility === 'desk' && state.gear === 'yes') return 'desk-mini-sweet-spot';
+          return 'mobile-dev-sweet-spot';
         }
 
         // Light workload
@@ -643,18 +713,24 @@ const showcaseDevices = [
       }
 
       let currentPick = picks[0];
+      let rxText = {
+        model: currentPick.primaryModel,
+        spec: currentPick.primaryConfig,
+        price: currentPick.priceDisplay,
+        edu: currentPick.eduPriceDisplay,
+      };
 
       function renderPrescription() {
         const checkedCount = gateChecks.filter((el) => el.checked).length;
         if (gateHint) {
           if (state.forcePick) {
-            gateHint.innerHTML = '已进入<strong>直接选机模式</strong>——右侧处方签将随你的 3 个选项实时更新。';
+            gateHint.innerHTML = '已进入<strong>直接选机模式</strong>——右侧处方签将随你的 5 个选项实时更新。';
           } else if (checkedCount === 0) {
             gateHint.innerHTML = '提示：一项都没勾？右侧已开出<strong>「先别买」处方签</strong>，帮你省下 100%。';
           } else if (checkedCount === 1) {
             gateHint.innerHTML = '已命中 <strong>1 项</strong>真实痛点，建议先看看右侧处方签再观察 2 周。';
           } else {
-            gateHint.innerHTML = '已命中 <strong>' + checkedCount + ' 项</strong>真实痛点，确实值得换机！下方 3 题帮你定死型号。';
+            gateHint.innerHTML = '已命中 <strong>' + checkedCount + ' 项</strong>真实痛点，确实值得换机！下方 5 题帮你定死型号。';
           }
         }
         if (wizardMode) {
@@ -669,6 +745,17 @@ const showcaseDevices = [
 
         const slug = decideSlug();
         currentPick = picks.find((p) => p.slug === slug) || picks[0];
+
+        let modelText = currentPick.primaryModel;
+        let specText = currentPick.primaryConfig;
+        let priceText = currentPick.priceDisplay;
+        let eduText = currentPick.eduPriceDisplay;
+        if (state.localAI === 'small' && currentPick.slug === 'desk-mini-sweet-spot') {
+          specText = '24GB 统一内存 · 512GB SSD（为 7B–14B 本地模型留余量）';
+          priceText = '约 RMB 9,999';
+          eduText = '教育优惠约 RMB 9,199';
+        }
+        rxText = { model: modelText, spec: specText, price: priceText, edu: eduText };
 
         const set = (id, text) => {
           const el = document.getElementById(id);
@@ -688,18 +775,29 @@ const showcaseDevices = [
           currentPick.secondImage,
           currentPick.secondImageAlt
         );
-        set('rx-model', currentPick.primaryModel);
-        set('rx-spec', currentPick.primaryConfig);
-        set('rx-price', currentPick.priceDisplay);
-        set('rx-edu', currentPick.eduPriceDisplay);
+        set('rx-model', modelText);
+        set('rx-spec', specText);
+        set('rx-price', priceText);
+        set('rx-edu', eduText);
         const ramPain = gateChecks.some((el) => el.checked && el.getAttribute('data-pain') === 'ram');
         let dontText = currentPick.doNotBuy;
         if (state.currentRam === '48' && currentPick.slug === 'keep-your-old-mac') {
           dontText = '你已有 48GB 内存，千万别降级买 16GB/24GB！先查 Swap 是否真爆表（活动监视器），多数只是浏览器/Electron 应用缓存堆积。';
-        } else if (state.currentRam === '48' && currentPick.slug === 'studio-workstation') {
-          dontText = '你已有 48GB 内存，不要再买 36GB 基础款！真要升级请直接上 Mac Studio 64GB（约 ¥22,999）或先确认 Swap 长期 > 10GB。';
+        } else if (state.currentRam === '48' && currentPick.slug === 'local-ai-workstation') {
+          dontText = '你已有 48GB 内存，不要再买 36GB 基础款，直接上本档 64GB；下单前先确认 Swap 长期 > 10GB 或内存压力长期红。';
         } else if (state.currentRam === '32' && ramPain && currentPick.priceRmb < 17000) {
           dontText = '你现有内存已在 24–36GB 档且仍觉吃紧，不要买同容量或更小内存；建议直接盯紧 48GB/64GB 或先清理常驻进程。';
+        } else if (state.localAI === 'large' && state.budget === '10k') {
+          dontText = '70B 级 4-bit 权重就要 38–45GB，加上系统与 KV Cache 至少 64GB 内存，¥10,000 买不到能舒服跑的机器：先别买，继续用云端 API，攒到 ¥19,999+ 再看 Studio 64GB。';
+        } else if (state.localAI === 'mid' && state.budget === '10k') {
+          dontText = '30B 级模型建议 32–36GB 内存起步，Mac mini M6 最高 32GB 只是勉强；预算内先用云端 API，预算到 ¥19,999 再上 Mac Studio 36GB。';
+        }
+        if (
+          (state.localAI === 'mid' || state.localAI === 'large') &&
+          state.mobility === 'always' &&
+          (currentPick.slug === 'local-ai-workstation' || currentPick.slug === 'studio-workstation')
+        ) {
+          dontText += ' 你经常外出：别背 Studio 跑，出门带轻薄本/iPad 用 Tailscale 远程连回家。';
         }
         set('rx-dont', dontText);
         set('rx-alt', currentPick.alternative + '（' + currentPick.alternativePrice + '）');
@@ -743,9 +841,9 @@ const showcaseDevices = [
         copyBtn.addEventListener('click', async () => {
           const text =
             '【Mac 止损处方签】\n' +
-            '结论：' + currentPick.primaryModel + '\n' +
-            '配置：' + currentPick.primaryConfig + '\n' +
-            '参考价：' + currentPick.priceDisplay + '（' + currentPick.eduPriceDisplay + '）\n' +
+            '结论：' + rxText.model + '\n' +
+            '配置：' + rxText.spec + '\n' +
+            '参考价：' + rxText.price + '（' + rxText.edu + '）\n' +
             '红章避坑：' + currentPick.doNotBuy + '\n' +
             '推荐渠道：' + currentPick.bestChannel;
           try {
